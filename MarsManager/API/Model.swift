@@ -98,3 +98,39 @@ struct UpdateMeResponse: Codable, Equatable {
 struct GetLeaderboardResponse: Codable, Equatable {
     let users: [User]
 }
+
+/// Elo before and after one rated game.
+struct EloHistoryEntry: Decodable, Equatable {
+    let finishedAt: Date
+    let oldElo: Int
+    let newElo: Int
+    /// Place in the game, starting from 1. Nil until the backend sends it.
+    let place: Int?
+    /// Whether the place is shared with another player.
+    let tie: Bool?
+    
+    private enum CodingKeys: String, CodingKey {
+        case finishedAt, oldElo, newElo, place, tie
+    }
+    
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        oldElo = try container.decode(Int.self, forKey: .oldElo)
+        newElo = try container.decode(Int.self, forKey: .newElo)
+        place = try container.decodeIfPresent(Int.self, forKey: .place)
+        tie = try container.decodeIfPresent(Bool.self, forKey: .tie)
+        
+        // The backend sends from 0 to 9 fractional digits. They don't matter here, so they are dropped.
+        let string = try container.decode(String.self, forKey: .finishedAt)
+        let wholeSeconds = string.replacing(/\.\d+/, with: "")
+        guard let date = try? Date(wholeSeconds, strategy: .iso8601) else {
+            throw DecodingError.dataCorruptedError(forKey: .finishedAt, in: container,
+                                                   debugDescription: "invalid date: \(string)")
+        }
+        finishedAt = date
+    }
+}
+
+struct GetEloHistoryResponse: Decodable, Equatable {
+    let entries: [EloHistoryEntry]
+}

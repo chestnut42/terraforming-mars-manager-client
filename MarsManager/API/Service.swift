@@ -117,6 +117,19 @@ struct MarsAPIService {
         return try await process(request: request, as: GetLeaderboardResponse.self).users
     }
     
+    /// Returns the latest rated games of the user, ordered from oldest to newest.
+    func getEloHistory(userID: String) async throws -> [EloHistoryEntry] {
+        guard let url = URL(string: "/manager/api/v1/users/\(userID)/elo-history", relativeTo: baseUrl) else {
+            throw APIError.undefined(message: "can't create a URL")
+        }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        
+        return try await process(request: request, as: GetEloHistoryResponse.self).entries
+    }
+    
     func process<T: Decodable>(request: URLRequest, as type: T.Type) async throws -> T {
         let (data, resp) = try await URLSession.shared.data(for: request)
         if let httpResp = resp as? HTTPURLResponse, httpResp.statusCode != 200 {
