@@ -74,18 +74,22 @@ struct EloHistoryView: View {
 }
 
 private struct EloChart: View {
-    /// Never empty. Games are spaced evenly: only their order matters, not the dates.
+    /// With more games than this the dots would merge into the line.
+    private static let maxDots = 20
+
+    /// Never empty. Games are spaced evenly: only their order matters on the graph, not the dates.
     let games: [EloHistoryEntry]
-    @State private var rawSelection: Int?
+    /// Index in `values` of the game described in the header.
+    @State private var active: Int
+
+    init(games: [EloHistoryEntry]) {
+        self.games = games
+        _active = State(initialValue: games.count)
+    }
 
     /// The Elo before the first game, then the Elo after each one, so `values[i]` is the result of game `i`
-    /// counting from 1, and the line shows the same total change as the header.
+    /// counting from 1, and the line shows the change of every game, including the first.
     private var values: [Int] { [games[0].oldElo] + games.map(\.newElo) }
-    private var lastIndex: Int { games.count }
-
-    private var selection: Int? {
-        rawSelection.map { min(max($0, 1), lastIndex) }
-    }
 
     private var yDomain: ClosedRange<Int> {
         let low = values.min() ?? 0
@@ -102,20 +106,11 @@ private struct EloChart: View {
     }
 
     private var header: some View {
-        HStack {
-            if let selection {
-                Text(age(of: selection))
-                    .foregroundStyle(.secondary)
-                Spacer()
-                change(games[selection - 1].newElo - games[selection - 1].oldElo)
-                Text(verbatim: "\(values[selection])")
-                    .fontWeight(.semibold)
-            } else {
-                Text(games.count == 1 ? "Last game" : "Last \(games.count) games")
-                    .foregroundStyle(.secondary)
-                Spacer()
-                change(values[lastIndex] - values[0])
-            }
+        let game = games[active - 1]
+        return HStack {
+            Text(verbatim: [date(of: game), place(of: game), "\(game.newElo)"].compactMap { $0 }.joined(separator: " - "))
+            Spacer()
+            change(game.newElo - game.oldElo)
         }
         .font(.subheadline)
         .monospacedDigit()
@@ -127,25 +122,24 @@ private struct EloChart: View {
             ForEach(Array(values.enumerated()), id: \.offset) { index, elo in
                 LineMark(x: .value("Game", index), y: .value("Elo", elo))
                     .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                    .accessibilityLabel(index == 0 ? "Before these games" : age(of: index))
+                    .accessibilityLabel(index == 0 ? "Before these games" : date(of: games[index - 1]))
                     .accessibilityValue("\(elo)")
             }
 
-            if let selection {
-                RuleMark(x: .value("Game", selection))
-                    .lineStyle(StrokeStyle(lineWidth: 1))
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
+            if games.count <= Self.maxDots {
+                ForEach(1...games.count, id: \.self) { index in
+                    PointMark(x: .value("Game", index), y: .value("Elo", values[index]))
+                        .symbolSize(25)
+                        .accessibilityHidden(true)
+                }
             }
 
-            // Marks the selected result, or the current Elo when nothing is selected.
-            PointMark(x: .value("Game", selection ?? lastIndex),
-                      y: .value("Elo", values[selection ?? lastIndex]))
-                .symbolSize(70)
+            PointMark(x: .value("Game", active), y: .value("Elo", values[active]))
+                .symbolSize(120)
                 .accessibilityHidden(true)
         }
         .foregroundStyle(.tint)
-        .chartXScale(domain: 0...lastIndex, range: .plotDimension(padding: 8))
+        .chartXScale(domain: 0...games.count, range: .plotDimension(padding: 8))
         .chartYScale(domain: yDomain)
         .chartXAxis(.hidden)
         .chartYAxis {
@@ -158,15 +152,38 @@ private struct EloChart: View {
                 }
             }
         }
-        .chartXSelection(value: $rawSelection)
+        .chartGesture { proxy in
+            // Holding before dragging leaves plain swipes to the table, so it can still be scrolled.
+            SpatialTapGesture()
+                .onEnded { activate(at: $0.location, in: proxy) }
+                .exclusively(before: LongPressGesture(minimumDuration: 0.2)
+                    .sequenced(before: DragGesture(minimumDistance: 0))
+                    .onChanged { value in
+                        if case .second(_, let drag?) = value {
+                            activate(at: drag.location, in: proxy)
+                        }
+                    })
+        }
     }
 
-    private func age(of index: Int) -> String {
-        switch lastIndex - index {
-        case 0: return "Last game"
-        case 1: return "1 game before"
-        case let count: return "\(count) games before"
-        }
+    /// Makes the game closest to the touch active.
+    private func activate(at location: CGPoint, in proxy: ChartProxy) {
+        guard let x: Double = proxy.value(atX: location.x) else { return }
+        active = min(max(Int(x.rounded()), 1), games.count)
+    }
+
+    private func date(of game: EloHistoryEntry) -> String {
+        game.finishedAt.formatted(date: .abbreviated, time: .omitted)
+    }
+
+    /// For example "1st" or "2nd (tie)", or nil when the backend doesn't send the place.
+    private func place(of game: EloHistoryEntry) -> String? {
+        guard let place = game.place, place > 0 else { return nil }
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.numberStyle = .ordinal
+        guard let ordinal = formatter.string(from: place as NSNumber) else { return nil }
+        return game.tie == true ? "\(ordinal) (tie)" : ordinal
     }
 
     private func change(_ delta: Int) -> some View {
