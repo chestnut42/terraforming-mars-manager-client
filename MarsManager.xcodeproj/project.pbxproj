@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		750FA9BC2C734EC3005F9941 /* GameListController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 750FA9BB2C734EC3005F9941 /* GameListController.swift */; };
 		750FA9BE2C74ADD6005F9941 /* CreateGameController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 750FA9BD2C74ADD6005F9941 /* CreateGameController.swift */; };
+		75A1E0022F0500000080BA9D /* EloHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75A1E0012F0500000080BA9D /* EloHistoryView.swift */; };
 		750FA9C22C7689C5005F9941 /* ModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 750FA9C12C7689C5005F9941 /* ModelTests.swift */; };
 		750FA9C42C774B14005F9941 /* ProfileController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 750FA9C32C774B14005F9941 /* ProfileController.swift */; };
 		750FA9C62C7753D3005F9941 /* ControllerExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 750FA9C52C7753D3005F9941 /* ControllerExtensions.swift */; };
@@ -39,6 +40,7 @@
 /* Begin PBXFileReference section */
 		750FA9BB2C734EC3005F9941 /* GameListController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameListController.swift; sourceTree = "<group>"; };
 		750FA9BD2C74ADD6005F9941 /* CreateGameController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateGameController.swift; sourceTree = "<group>"; };
+		75A1E0012F0500000080BA9D /* EloHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EloHistoryView.swift; sourceTree = "<group>"; };
 		750FA9C12C7689C5005F9941 /* ModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelTests.swift; sourceTree = "<group>"; };
 		750FA9C32C774B14005F9941 /* ProfileController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileController.swift; sourceTree = "<group>"; };
 		750FA9C52C7753D3005F9941 /* ControllerExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControllerExtensions.swift; sourceTree = "<group>"; };
@@ -103,6 +105,7 @@
 				75741F1C2C69E2D9008C07D7 /* AppDelegate.swift */,
 				750FA9C52C7753D3005F9941 /* ControllerExtensions.swift */,
 				750FA9BD2C74ADD6005F9941 /* CreateGameController.swift */,
+				75A1E0012F0500000080BA9D /* EloHistoryView.swift */,
 				750FA9BB2C734EC3005F9941 /* GameListController.swift */,
 				754CAF032CC69D6C0080BA9D /* LeaderboardController.swift */,
 				759A384E2C71F16A00FF4ED4 /* MainTabBarController.swift */,
@@ -255,6 +258,7 @@
 				750FA9C62C7753D3005F9941 /* ControllerExtensions.swift in Sources */,
 				750FA9C42C774B14005F9941 /* ProfileController.swift in Sources */,
 				750FA9BE2C74ADD6005F9941 /* CreateGameController.swift in Sources */,
+				75A1E0022F0500000080BA9D /* EloHistoryView.swift in Sources */,
 				75F9DFBF2C6BFC4F0017A0CD /* Errors.swift in Sources */,
 				75741F1F2C69E2D9008C07D7 /* SceneDelegate.swift in Sources */,
 				750FA9BC2C734EC3005F9941 /* GameListController.swift in Sources */,

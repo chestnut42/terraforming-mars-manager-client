@@ -98,3 +98,13 @@ struct UpdateMeResponse: Codable, Equatable {
 struct GetLeaderboardResponse: Codable, Equatable {
     let users: [User]
 }
+
+/// Elo before and after one rated game.
+struct EloHistoryEntry: Codable, Equatable {
+    let oldElo: Int
+    let newElo: Int
+}
+
+struct GetEloHistoryResponse: Codable, Equatable {
+    let entries: [EloHistoryEntry]
+}
