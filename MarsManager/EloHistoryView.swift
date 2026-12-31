@@ -67,7 +67,7 @@ struct EloHistoryView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 200)
+        .frame(height: 220)
         // By default the row separator starts where the centered text does.
         .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
     }
@@ -107,14 +107,40 @@ private struct EloChart: View {
 
     private var header: some View {
         let game = games[active - 1]
-        return HStack {
-            Text(verbatim: [date(of: game), place(of: game), "\(game.newElo)"].compactMap { $0 }.joined(separator: " - "))
-            Spacer()
-            change(game.newElo - game.oldElo)
+        // Columns of equal width, so the values don't move around while dragging.
+        return HStack(alignment: .top, spacing: 8) {
+            labelled("Date", alignment: .leading) {
+                Text(date(of: game))
+            }
+            if let place = place(of: game) {
+                labelled("Place", alignment: .center) {
+                    Text(place)
+                }
+            }
+            labelled("Elo", alignment: .trailing) {
+                HStack(spacing: 6) {
+                    change(game.newElo - game.oldElo)
+                    Text(verbatim: "\(game.newElo)")
+                        .fontWeight(.semibold)
+                }
+            }
         }
         .font(.subheadline)
         .monospacedDigit()
         .lineLimit(1)
+        .minimumScaleFactor(0.7)
+    }
+
+    private func labelled(_ title: String, alignment: HorizontalAlignment,
+                          @ViewBuilder value: () -> some View) -> some View {
+        VStack(alignment: alignment, spacing: 2) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            value()
+        }
+        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .top))
+        .accessibilityElement(children: .combine)
     }
 
     private var chart: some View {
